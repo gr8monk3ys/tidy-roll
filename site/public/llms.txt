@@ -1,0 +1,29 @@
+# Tidy Roll
+
+> Tidy Roll is a free, open-source photo cleanup app for anyone with a camera roll full of photos they'll never look at again. It deals photos out one card at a time: swipe right to keep, left to toss, and nothing is deleted until you confirm.
+
+## Where it runs
+
+- Android and iOS: a native app that tidies your actual camera roll.
+- Desktop browsers: an optional Chrome extension that tidies any local folder.
+- The web: this site has a playable demo of the swipe deck.
+
+## Key features
+
+- Nothing deleted by surprise: every toss is staged and reviewed on one summary screen first.
+- 100% on-device: no account, no server, no analytics, no ads, no network calls.
+- On This Day, albums and bookmarks, and a live counter of the space you're reclaiming.
+
+## Pricing
+
+- Free. No ads, no subscription, no paywall. Licensed GPL-3.0.
+
+## Links
+
+- [Home and demo](https://tidyroll-legal.lscaturchio.xyz/)
+- [Privacy Policy](https://tidyroll-legal.lscaturchio.xyz/privacy)
+- [Terms](https://tidyroll-legal.lscaturchio.xyz/terms)
+- [Support](https://tidyroll-legal.lscaturchio.xyz/support)
+- [Source code](https://github.com/gr8monk3ys/tidy-roll)
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz)
