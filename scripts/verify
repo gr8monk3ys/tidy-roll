@@ -12,7 +12,7 @@ npm test
   npm ci
   npm run lint
   npm run typecheck
-  npm run depcruise
+  npm run deps
   npm test
 )
 
