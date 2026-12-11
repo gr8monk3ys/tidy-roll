@@ -80,6 +80,21 @@ export default function Home() {
           <DemoDeck />
         </section>
 
+        {/* Demo */}
+        <section id="demo" className="mx-auto max-w-[1120px] px-6 pb-18">
+          <h2 className="mb-9 text-center text-[clamp(26px,3.6vw,38px)] font-extrabold tracking-tight">
+            See it in 37 seconds
+          </h2>
+          <video
+            src="/videos/tidy-roll-demo.mp4"
+            controls
+            playsInline
+            preload="metadata"
+            aria-label="Tidy Roll demo video"
+            className="mx-auto block aspect-video w-full max-w-[860px] rounded-[14px] border border-line bg-surface shadow-[0_14px_40px_rgba(0,0,0,0.4)]"
+          />
+        </section>
+
         {/* How it works */}
         <section id="how" className="mx-auto max-w-[1120px] px-6 py-18">
           <h2 className="mb-9 text-center text-[clamp(26px,3.6vw,38px)] font-extrabold tracking-tight">
