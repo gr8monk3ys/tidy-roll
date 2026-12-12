@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import DemoDeck from '@/components/DemoDeck';
+import { structuredData } from './seo';
 
 const GITHUB = 'https://github.com/gr8monk3ys/tidy-roll';
 
@@ -38,6 +39,11 @@ const SHOTS = [
 export default function Home() {
   return (
     <div id="top">
+      <script
+        type="application/ld+json"
+        // Static JSON from our own constants; `<` is escaped so no value can close the tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, '\\u003c') }}
+      />
       <Nav />
       <main>
         {/* Hero */}

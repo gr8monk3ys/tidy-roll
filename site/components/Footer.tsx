@@ -20,6 +20,12 @@ export default function Footer() {
       <p className="text-center text-[12.5px] text-muted">
         © 2026 gr8monk3ys · GPL-3.0 · Made with a suspicious number of sunset photos
       </p>
+      <p className="text-center text-[12.5px] text-muted">
+        Built by{' '}
+        <a href="https://lscaturchio.xyz" className="underline transition hover:text-fg">
+          Lorenzo Scaturchio
+        </a>
+      </p>
     </footer>
   );
 }
