@@ -4,6 +4,14 @@ All notable changes to Tidy Roll are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0](https://github.com/gr8monk3ys/tidy-roll/compare/v1.1.1...v1.2.0) (2026-12-12)
+
+
+### Features
+
+* **site:** add the voiced demo video right under the home page hero ([#89](https://github.com/gr8monk3ys/tidy-roll/issues/89)) ([cc68e38](https://github.com/gr8monk3ys/tidy-roll/commit/cc68e3822c9218b03da9679744dbf786c92eccf5))
+* **site:** robots.txt, sitemap, JSON-LD, llms.txt and a footer credit ([#88](https://github.com/gr8monk3ys/tidy-roll/issues/88)) ([bcb80a7](https://github.com/gr8monk3ys/tidy-roll/commit/bcb80a7ed909d0dc0feed1be85b23c38549b10db))
+
 ## [1.1.1](https://github.com/gr8monk3ys/tidy-roll/compare/v1.1.0...v1.1.1) (2026-11-30)
 
 
