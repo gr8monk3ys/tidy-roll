@@ -1,11 +1,13 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
+
+import { fontSources, useTheme } from '@/src/theme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -23,6 +25,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     ...FontAwesome.font,
+    ...fontSources,
   });
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
@@ -44,9 +47,24 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
+  const theme = useTheme();
+  const base = theme.scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: theme.colors.primary,
+      background: theme.colors.background,
+      card: theme.colors.background,
+      text: theme.colors.text,
+      border: theme.colors.stroke,
+      notification: theme.colors.toss,
+    },
+  };
+
   return (
-    <ThemeProvider value={DarkTheme}>
-      <StatusBar style="light" />
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="auto" />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="session" options={{ headerShown: false }} />

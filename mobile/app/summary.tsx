@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, ActivityIndicator, FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles, useTheme } from '@/src/theme';
 import { useSessionStore } from '@/src/store/sessionStore';
 import { useAppStore } from '@/src/store/appStore';
 import { formatBytes, sumKnownSizes, type SizeTotal } from '@/src/lib/bytes';
@@ -29,6 +29,8 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
 }
 
 export default function SummaryScreen() {
+  const styles = useStyles();
+  const theme = useTheme();
   const router = useRouter();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
 
@@ -279,10 +281,10 @@ export default function SummaryScreen() {
           />
 
           <Pressable
-            style={[styles.commitButton, isRemoveFromAlbum ? styles.commitButtonRemove : styles.commitButtonDelete]}
+            style={styles.commitButton}
             onPress={onPressCommit}
             disabled={deleting}>
-            <Text style={styles.commitButtonText}>
+            <Text style={[styles.commitButtonText, isRemoveFromAlbum ? styles.commitButtonTextRemove : styles.commitButtonTextDelete]}>
               {isRemoveFromAlbum ? 'Remove' : 'Delete'} {summary.deletedAssets.length}
             </Text>
           </Pressable>
@@ -307,10 +309,10 @@ export default function SummaryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
     padding: theme.spacing.lg,
     gap: theme.spacing.lg,
   },
@@ -325,35 +327,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    color: theme.colors.text,
-    fontSize: 22,
-    fontWeight: '900',
+    ...theme.text.title,
   },
   textDim: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
-    lineHeight: 18,
+    ...theme.text.description,
   },
   closePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...theme.components.button,
   },
   closePillText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   card: {
-    backgroundColor: theme.colors.card2,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    padding: theme.spacing.lg,
+    ...theme.components.card,
     gap: 12,
   },
   statRow: {
@@ -362,14 +348,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statLabel: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   statValue: {
-    color: theme.colors.text,
+    ...theme.text.bodyStrong,
+    fontFamily: theme.fonts.mono,
     fontSize: 14,
-    fontWeight: '900',
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -378,11 +362,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   cardTitle: {
-    color: theme.colors.text,
-    fontSize: 14,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    ...theme.text.label,
   },
   grid: {
     paddingTop: 8,
@@ -395,7 +375,7 @@ const styles = StyleSheet.create({
   thumbWrap: {
     flex: 1,
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 0,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: theme.colors.stroke,
@@ -406,24 +386,18 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   commitButton: {
-    paddingVertical: 14,
-    borderRadius: 999,
-    borderWidth: 1,
+    ...theme.components.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  commitButtonDelete: {
-    backgroundColor: 'rgba(255,77,77,0.16)',
-    borderColor: 'rgba(255,77,77,0.45)',
-  },
-  commitButtonRemove: {
-    backgroundColor: 'rgba(255,209,102,0.14)',
-    borderColor: 'rgba(255,209,102,0.42)',
-  },
   commitButtonText: {
-    color: theme.colors.text,
-    fontSize: 13,
-    fontWeight: '900',
+    ...theme.components.buttonText,
+  },
+  commitButtonTextDelete: {
+    color: theme.colors.toss,
+  },
+  commitButtonTextRemove: {
+    color: theme.colors.removeFromAlbum,
   },
   loadingInline: {
     flexDirection: 'row',
@@ -431,15 +405,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryButton: {
+    ...theme.components.buttonPrimary,
     alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: theme.colors.text,
   },
   primaryButtonText: {
-    color: theme.colors.bg,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonPrimaryText,
   },
-});
+}));

@@ -1,10 +1,11 @@
 import { Link, Stack } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles } from '@/src/theme';
 
 export default function NotFoundScreen() {
+  const styles = useStyles();
   return (
     <>
       <Stack.Screen options={{ title: 'Not found' }} />
@@ -24,46 +25,32 @@ export default function NotFoundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
     padding: theme.spacing.lg,
   },
   card: {
+    ...theme.components.card,
     flex: 1,
     alignItems: 'flex-start',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: theme.colors.card2,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    padding: theme.spacing.lg,
   },
   title: {
-    color: theme.colors.text,
-    fontSize: 18,
-    fontWeight: '900',
+    ...theme.text.title,
   },
   subtitle: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
-    lineHeight: 18,
+    ...theme.text.description,
     maxWidth: 320,
   },
   primaryButton: {
+    ...theme.components.buttonPrimary,
     marginTop: 8,
     alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: theme.colors.text,
   },
   primaryButtonText: {
-    color: theme.colors.bg,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonPrimaryText,
   },
-});
+}));

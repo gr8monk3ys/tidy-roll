@@ -1,8 +1,8 @@
 import React, { useMemo, useRef } from 'react';
-import { Animated, Dimensions, PanResponder, StyleSheet, View } from 'react-native';
+import { Animated, Dimensions, PanResponder, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles, useTheme } from '@/src/theme';
 
 type Props = {
   uri: string;
@@ -25,9 +25,11 @@ export function SwipeCard({
   onLongPress,
   leftLabel = 'DELETE',
   rightLabel = 'KEEP',
-  leftColor = theme.colors.red,
-  rightColor = theme.colors.green,
+  leftColor,
+  rightColor,
 }: Props) {
+  const styles = useStyles();
+  const theme = useTheme();
   const position = useRef(new Animated.ValueXY()).current;
   const longPressTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -147,14 +149,14 @@ export function SwipeCard({
       <View style={styles.overlay}>
         <Animated.Text
           accessibilityLabel="Keep"
-          style={[styles.keep, { opacity: keepOpacity, color: rightColor }]}>
+          style={[styles.keep, { opacity: keepOpacity, color: rightColor ?? theme.colors.keep }]}>
           {rightLabel}
         </Animated.Text>
         <Animated.Text
           accessibilityLabel="Discard"
           style={[
             styles.delete,
-            { opacity: deleteOpacity, color: leftColor },
+            { opacity: deleteOpacity, color: leftColor ?? theme.colors.toss },
           ]}>
           {leftLabel}
         </Animated.Text>
@@ -171,10 +173,10 @@ export function SwipeCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   card: {
     flex: 1,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.xl,
     overflow: 'hidden',
     backgroundColor: theme.colors.card,
     borderWidth: 1,
@@ -195,20 +197,20 @@ const styles = StyleSheet.create({
   },
   keep: {
     fontSize: 28,
-    fontWeight: '900',
+    fontFamily: theme.fonts.mono,
     letterSpacing: 2,
-    color: theme.colors.green,
-    textShadowColor: 'rgba(0,0,0,0.4)',
+    color: theme.colors.keep,
+    textShadowColor: theme.colors.photoShadow,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
   },
   delete: {
     fontSize: 28,
-    fontWeight: '900',
+    fontFamily: theme.fonts.mono,
     letterSpacing: 2,
-    color: theme.colors.red,
-    textShadowColor: 'rgba(0,0,0,0.4)',
+    color: theme.colors.toss,
+    textShadowColor: theme.colors.photoShadow,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
   },
-});
+}));

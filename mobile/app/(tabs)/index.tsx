@@ -5,18 +5,17 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library';
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles, useTheme } from '@/src/theme';
 import { formatMonthLabel, monthBounds, monthKeyFromDate, type MonthKey } from '@/src/lib/dates';
 import {
   fetchOldestAsset,
@@ -32,6 +31,8 @@ function scopeKeyForMonth(monthKey: MonthKey) {
 }
 
 export default function HomeScreen() {
+  const styles = useStyles();
+  const theme = useTheme();
   const router = useRouter();
   const { settings, progressByScope, lastSession, onThisDay } = useAppStore();
 
@@ -212,7 +213,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
     );
-  }, [perm]);
+  }, [perm, styles, theme]);
 
   const header = (
     <View style={styles.header}>
@@ -228,75 +229,62 @@ export default function HomeScreen() {
         {permissionCard}
 
         {lastSession ? (
-          <Pressable onPress={onPressResumeLast} style={styles.resumeCard}>
-            <Text style={styles.resumeTitle}>Resume</Text>
-            <Text style={styles.resumeText}>{lastSession.title}</Text>
+          <Pressable onPress={onPressResumeLast} style={styles.resumeCard} accessibilityRole="button">
+            <View style={styles.ledgerText}>
+              <Text style={styles.resumeTitle}>Resume</Text>
+              <Text style={styles.resumeText}>{lastSession.title}</Text>
+            </View>
+            <FontAwesome name="angle-right" size={22} color={theme.colors.onPrimary} />
           </Pressable>
         ) : null}
 
-        <View style={styles.modeRow}>
-          <Pressable style={styles.modePress} onPress={() => onPressOnThisDay(onThisDayDate)}>
-            <LinearGradient
-              colors={theme.gradients.onThisDay}
-              start={{ x: 0.1, y: 0.1 }}
-              end={{ x: 0.9, y: 0.9 }}
-              style={styles.modeCard}>
+        <View style={styles.ledger}>
+          <Pressable
+            style={styles.ledgerRow}
+            onPress={() => onPressOnThisDay(onThisDayDate)}
+            accessibilityRole="button">
+            <View style={styles.ledgerText}>
               <Text style={styles.modeTitle}>On This Day</Text>
-              <Text style={styles.modeSubtitle}>
+              <Text style={styles.modeMeta}>
                 {onThisDayDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                {onThisDay.streakCount > 0 ? ` · ${onThisDay.streakCount} day streak` : ''}
               </Text>
-              {onThisDay.streakCount > 0 ? (
-                <View style={styles.streakPill}>
-                  <Text style={styles.streakText}>{onThisDay.streakCount} day streak</Text>
-                </View>
-              ) : null}
-              <Pressable
-                onPress={(e) => {
-                  e.stopPropagation();
-                  setShowDatePicker(true);
-                }}
-                style={styles.modePill}>
-                <Text style={styles.modePillText}>Pick date</Text>
-              </Pressable>
-            </LinearGradient>
+            </View>
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation();
+                setShowDatePicker(true);
+              }}
+              style={styles.modePill}>
+              <Text style={styles.modePillText}>Pick date</Text>
+            </Pressable>
           </Pressable>
 
-          <Pressable style={styles.modePress} onPress={onPressRecents}>
-            <LinearGradient
-              colors={theme.gradients.recents}
-              start={{ x: 0.05, y: 0.1 }}
-              end={{ x: 0.95, y: 0.95 }}
-              style={styles.modeCard}>
+          <View style={styles.ledgerRule} />
+          <Pressable style={styles.ledgerRow} onPress={onPressRecents} accessibilityRole="button">
+            <View style={styles.ledgerText}>
               <Text style={styles.modeTitle}>Recents</Text>
               <Text style={styles.modeSubtitle}>Newest first</Text>
-              <View style={styles.modePillGhost}>
-                <Text style={styles.modePillText}>Start</Text>
-              </View>
-            </LinearGradient>
+            </View>
+            <FontAwesome name="angle-right" size={22} color={theme.colors.textDim} />
           </Pressable>
-        </View>
 
-        <View style={styles.modeRow}>
-          <Pressable style={styles.modePress} onPress={onPressRandom}>
-            <LinearGradient
-              colors={theme.gradients.random}
-              start={{ x: 0.05, y: 0.1 }}
-              end={{ x: 0.95, y: 0.95 }}
-              style={styles.modeCardSmall}>
+          <View style={styles.ledgerRule} />
+          <Pressable style={styles.ledgerRow} onPress={onPressRandom} accessibilityRole="button">
+            <View style={styles.ledgerText}>
               <Text style={styles.modeTitle}>Random</Text>
               <Text style={styles.modeSubtitle}>Shuffle recents</Text>
-            </LinearGradient>
+            </View>
+            <FontAwesome name="angle-right" size={22} color={theme.colors.textDim} />
           </Pressable>
 
-          <Pressable style={styles.modePress} onPress={onPressAlbums}>
-            <LinearGradient
-              colors={theme.gradients.albums}
-              start={{ x: 0.05, y: 0.1 }}
-              end={{ x: 0.95, y: 0.95 }}
-              style={styles.modeCardSmall}>
+          <View style={styles.ledgerRule} />
+          <Pressable style={styles.ledgerRow} onPress={onPressAlbums} accessibilityRole="button">
+            <View style={styles.ledgerText}>
               <Text style={styles.modeTitle}>Albums</Text>
               <Text style={styles.modeSubtitle}>Pick an album</Text>
-            </LinearGradient>
+            </View>
+            <FontAwesome name="angle-right" size={22} color={theme.colors.textDim} />
           </Pressable>
         </View>
 
@@ -319,8 +307,8 @@ export default function HomeScreen() {
             <Text style={styles.sectionHint}>Indexing your library...</Text>
           </View>
         ) : (
-          <View style={styles.monthList}>
-            {visibleMonths.map((m) => {
+          <View style={styles.ledger}>
+            {visibleMonths.map((m, i) => {
               const total = monthTotals[m];
               const p = progressByScope[scopeKeyForMonth(m)];
               const reviewed = p?.cursor ?? 0;
@@ -330,20 +318,22 @@ export default function HomeScreen() {
               return (
                 <Pressable
                   key={m}
+                  accessibilityRole="button"
                   onPress={() => onPressStartMonth(m, completed)}
                   onLayout={() => ensureMonthTotal(m)}
-                  style={styles.monthRow}>
+                  style={[styles.monthRow, i > 0 && styles.monthRowRuled]}>
                   <View style={styles.monthRowLeft}>
                     <Text style={styles.monthLabel}>{formatMonthLabel(m)}</Text>
                     <Text style={styles.monthMeta}>
-                      {total == null ? '...' : `${reviewed} / ${total}`} {total ? `- ${pct}%` : ''}
+                      {total == null ? '...' : `${reviewed} / ${total}`}
+                      {total ? ` · ${pct}%` : ''}
                     </Text>
                   </View>
 
                   <View style={styles.monthRowRight}>
                     {loadingTotals[m] ? <ActivityIndicator color={theme.colors.textDim} /> : null}
-                    <View style={[styles.monthBadge, completed ? styles.monthBadgeDone : styles.monthBadgeGo]}>
-                      <Text style={styles.monthBadgeText}>{completed ? 'Revisit' : reviewed > 0 ? 'Resume' : 'Start'}</Text>
+                    <View style={[styles.monthBadge, completed && styles.monthBadgeDone]}>
+                      <Text style={[styles.monthBadgeText, completed && styles.monthBadgeTextDone]}>{completed ? 'Revisit' : reviewed > 0 ? 'Resume' : 'Start'}</Text>
                     </View>
                   </View>
                 </Pressable>
@@ -368,10 +358,10 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
   },
   scroll: {
     padding: theme.spacing.lg,
@@ -380,153 +370,98 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: 6,
+    marginBottom: theme.spacing.xs,
   },
   brand: {
-    color: theme.colors.text,
-    fontSize: 34,
-    fontWeight: '900',
-    letterSpacing: -0.8,
+    ...theme.text.title,
+    fontSize: 36,
+    lineHeight: 40,
   },
   tagline: {
-    color: theme.colors.textDim,
-    fontSize: 14,
+    ...theme.text.description,
   },
   permissionCard: {
-    backgroundColor: theme.colors.card2,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    padding: theme.spacing.lg,
-    gap: 10,
+    ...theme.components.card,
+    gap: theme.spacing.sm,
   },
   permissionTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '800',
+    ...theme.text.cardTitle,
   },
   permissionText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    lineHeight: 18,
+    ...theme.text.description,
   },
   permissionButton: {
+    ...theme.components.buttonPrimary,
     alignSelf: 'flex-start',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: theme.colors.text,
+    marginTop: 4,
   },
   permissionButtonText: {
-    color: theme.colors.bg,
-    fontWeight: '800',
-    fontSize: 13,
+    ...theme.components.buttonPrimaryText,
   },
   resumeCard: {
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: theme.colors.card,
-    padding: theme.spacing.lg,
-    gap: 6,
+    ...theme.components.buttonPrimary,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.radius.xxl,
   },
   resumeTitle: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    ...theme.text.label,
+    color: theme.colors.onPrimary,
+    opacity: 0.8,
   },
   resumeText: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '800',
+    ...theme.components.buttonPrimaryText,
+    fontSize: 17,
   },
-  modeRow: {
+  ledger: {
+    ...theme.components.card,
+    padding: 0,
+    overflow: 'hidden',
+  },
+  ledgerRow: {
+    minHeight: 72,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
     flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.spacing.md,
   },
-  modePress: {
+  ledgerRule: {
+    ...theme.components.hairline,
+    marginLeft: theme.spacing.lg,
+  },
+  ledgerText: {
     flex: 1,
-  },
-  modeCard: {
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    minHeight: 148,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-  },
-  modeCardSmall: {
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    minHeight: 120,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
+    gap: 4,
   },
   modeTitle: {
-    color: theme.colors.text,
-    fontSize: 18,
-    fontWeight: '900',
-    letterSpacing: -0.2,
+    ...theme.text.cardTitle,
   },
   modeSubtitle: {
-    color: 'rgba(255,255,255,0.82)',
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
+  },
+  modeMeta: {
+    ...theme.text.label,
   },
   modePill: {
-    alignSelf: 'flex-start',
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.25)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-  },
-  modePillGhost: {
-    alignSelf: 'flex-start',
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.20)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    ...theme.components.button,
   },
   modePillText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  streakPill: {
-    alignSelf: 'flex-start',
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.25)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-  },
-  streakText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 8,
+    marginTop: theme.spacing.md,
   },
   sectionTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '900',
+    ...theme.text.cardTitle,
   },
   sectionHint: {
-    color: theme.colors.textDim,
-    fontSize: 13,
+    ...theme.text.description,
   },
   monthLoading: {
     flexDirection: 'row',
@@ -534,31 +469,23 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   morePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    ...theme.components.button,
   },
   morePillText: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  monthList: {
-    gap: 10,
+    ...theme.components.buttonText,
   },
   monthRow: {
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: theme.colors.card2,
+    minHeight: 64,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing.md,
+  },
+  monthRowRuled: {
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.stroke,
   },
   monthRowLeft: {
     flex: 1,
@@ -570,33 +497,22 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   monthLabel: {
-    color: theme.colors.text,
-    fontSize: 15,
-    fontWeight: '900',
+    ...theme.text.bodyStrong,
   },
   monthMeta: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '700',
+    ...theme.text.label,
   },
   monthBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-  monthBadgeGo: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
+    ...theme.components.chip,
   },
   monthBadgeDone: {
-    backgroundColor: 'rgba(55, 214, 122, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(55, 214, 122, 0.35)',
+    backgroundColor: theme.colors.keepSoft,
+    borderColor: theme.colors.keepSoft,
   },
   monthBadgeText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.chipText,
   },
-});
+  monthBadgeTextDone: {
+    color: theme.colors.keep,
+  },
+}));

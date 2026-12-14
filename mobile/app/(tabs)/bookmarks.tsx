@@ -1,13 +1,14 @@
 import { useCallback, useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles } from '@/src/theme';
 import { useAppStore } from '@/src/store/appStore';
 
 export default function BookmarksScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const bookmarks = useAppStore((s) => s.bookmarks);
   const removeBookmark = useAppStore((s) => s.removeBookmark);
@@ -29,7 +30,7 @@ export default function BookmarksScreen() {
         </Pressable>
       </View>
     ),
-    [bookmarks.length, onPressReview]
+    [bookmarks.length, onPressReview, styles]
   );
 
   return (
@@ -61,10 +62,10 @@ export default function BookmarksScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
     padding: theme.spacing.lg,
     gap: theme.spacing.lg,
   },
@@ -77,27 +78,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    color: theme.colors.text,
-    fontSize: 22,
-    fontWeight: '900',
+    ...theme.text.title,
   },
   subtitle: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   reviewButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...theme.components.button,
   },
   reviewButtonText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   list: {
     paddingBottom: 120,
@@ -109,11 +99,11 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     aspectRatio: 1,
-    borderRadius: 14,
+    borderRadius: 0,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: theme.colors.stroke,
-    backgroundColor: theme.colors.card2,
+    backgroundColor: theme.colors.card,
   },
   thumb: {
     width: '100%',
@@ -124,14 +114,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '900',
+    ...theme.text.cardTitle,
   },
   emptyText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    lineHeight: 18,
+    ...theme.text.description,
     maxWidth: 320,
   },
-});
+}));

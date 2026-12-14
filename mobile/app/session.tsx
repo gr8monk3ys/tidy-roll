@@ -6,7 +6,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -16,7 +15,7 @@ import * as MediaLibrary from 'expo-media-library';
 import * as Haptics from 'expo-haptics';
 import { Image as ExpoImage } from 'expo-image';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles, useTheme } from '@/src/theme';
 import { dayBounds, formatMonthLabel, formatShortDate, formatTime, monthBounds, type MonthKey } from '@/src/lib/dates';
 import { fetchOldestAsset, getMediaPermission, type MediaPermission } from '@/src/lib/media';
 import { useAppStore, type BookmarkAsset, type SessionMode } from '@/src/store/appStore';
@@ -135,6 +134,8 @@ function parseMode(params: Record<string, string | string[] | undefined>): Mode 
 }
 
 export default function SessionScreen() {
+  const styles = useStyles();
+  const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams();
   // useLocalSearchParams returns a new object on every render. Key the parsed
@@ -710,9 +711,9 @@ export default function SessionScreen() {
             onSwipeRight={() => decide('keep')}
             onLongPress={openMetadata}
             leftLabel={parsed.mode === 'album' && albumAction === 'remove' ? 'REMOVE' : 'DELETE'}
-            leftColor={parsed.mode === 'album' && albumAction === 'remove' ? theme.colors.yellow : theme.colors.red}
+            leftColor={parsed.mode === 'album' && albumAction === 'remove' ? theme.colors.removeFromAlbum : theme.colors.toss}
             rightLabel="KEEP"
-            rightColor={theme.colors.green}
+            rightColor={theme.colors.keep}
           />
         ) : (
           <View style={styles.loadingCenter}>
@@ -724,21 +725,22 @@ export default function SessionScreen() {
 
       <View style={styles.actions}>
         <Pressable
-          style={[
-            styles.actionBtn,
-            parsed.mode === 'album' && albumAction === 'remove' ? styles.actionRemove : styles.actionDelete,
-          ]}
+          style={styles.actionBtn}
           onPress={() => decide('delete')}
           disabled={!currentAsset}>
-          <Text style={styles.actionText}>
+          <Text
+            style={[
+              styles.actionText,
+              parsed.mode === 'album' && albumAction === 'remove' ? styles.actionTextRemove : styles.actionTextDelete,
+            ]}>
             {parsed.mode === 'album' && albumAction === 'remove' ? 'Remove' : 'Delete'}
           </Text>
         </Pressable>
-        <Pressable style={[styles.actionBtn, styles.actionBookmark]} onPress={() => decide('bookmark')} disabled={!currentAsset}>
+        <Pressable style={styles.actionBtn} onPress={() => decide('bookmark')} disabled={!currentAsset}>
           <Text style={styles.actionText}>Bookmark</Text>
         </Pressable>
         <Pressable style={[styles.actionBtn, styles.actionKeep]} onPress={() => decide('keep')} disabled={!currentAsset}>
-          <Text style={styles.actionText}>Keep</Text>
+          <Text style={styles.actionTextKeep}>Keep</Text>
         </Pressable>
       </View>
 
@@ -820,10 +822,10 @@ export default function SessionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
@@ -833,17 +835,10 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   headerPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...theme.components.button,
   },
   headerPillText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   headerCenter: {
     flex: 1,
@@ -854,14 +849,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   headerTitle: {
-    color: theme.colors.text,
-    fontSize: 14,
-    fontWeight: '900',
+    ...theme.text.bodyStrong,
   },
   headerSub: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '700',
+    ...theme.text.label,
   },
   deck: {
     flex: 1,
@@ -873,9 +864,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   loadingText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   actions: {
     flexDirection: 'row',
@@ -883,34 +872,26 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   actionBtn: {
+    ...theme.components.button,
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   actionText: {
-    color: theme.colors.text,
-    fontSize: 13,
-    fontWeight: '900',
-    letterSpacing: 0.2,
+    ...theme.components.buttonText,
   },
-  actionDelete: {
-    backgroundColor: 'rgba(255,77,77,0.14)',
-    borderColor: 'rgba(255,77,77,0.45)',
+  actionTextDelete: {
+    color: theme.colors.toss,
   },
-  actionBookmark: {
-    backgroundColor: 'rgba(178,141,255,0.14)',
-    borderColor: 'rgba(178,141,255,0.45)',
+  actionTextRemove: {
+    color: theme.colors.removeFromAlbum,
   },
   actionKeep: {
-    backgroundColor: 'rgba(55,214,122,0.14)',
-    borderColor: 'rgba(55,214,122,0.45)',
+    ...theme.components.buttonPrimary,
+    flex: 1,
   },
-  actionRemove: {
-    backgroundColor: 'rgba(255,209,102,0.14)',
-    borderColor: 'rgba(255,209,102,0.45)',
+  actionTextKeep: {
+    ...theme.components.buttonPrimaryText,
   },
   blocked: {
     flex: 1,
@@ -920,43 +901,27 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xl,
   },
   blockedTitle: {
-    color: theme.colors.text,
-    fontSize: 18,
-    fontWeight: '900',
+    ...theme.text.cardTitle,
     textAlign: 'center',
   },
   blockedText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    lineHeight: 18,
+    ...theme.text.description,
     textAlign: 'center',
     maxWidth: 320,
   },
   primaryButton: {
+    ...theme.components.buttonPrimary,
     marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: theme.colors.text,
   },
   primaryButtonText: {
-    color: theme.colors.bg,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonPrimaryText,
   },
   secondaryButton: {
+    ...theme.components.button,
     marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
   },
   secondaryButtonText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   metaOverlay: {
     position: 'absolute',
@@ -972,12 +937,12 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: theme.colors.scrim,
   },
   metaSheet: {
     backgroundColor: theme.colors.card,
-    borderTopLeftRadius: theme.radius.lg,
-    borderTopRightRadius: theme.radius.lg,
+    borderTopLeftRadius: theme.radius.xl,
+    borderTopRightRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
     padding: theme.spacing.lg,
@@ -991,9 +956,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   metaTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '900',
+    ...theme.text.cardTitle,
   },
   metaLoading: {
     flexDirection: 'row',
@@ -1006,26 +969,18 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   metaLabel: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    ...theme.text.label,
     marginTop: 6,
   },
   metaValue: {
-    color: theme.colors.text,
-    fontSize: 13,
-    fontWeight: '800',
+    ...theme.text.bodyStrong,
   },
   metaText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   metaActions: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
     paddingTop: 6,
   },
-});
+}));

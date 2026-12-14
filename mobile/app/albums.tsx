@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library';
 
-import { theme } from '@/src/theme';
+import { createThemedStyles, useTheme } from '@/src/theme';
 import { getMediaPermission, requestMediaPermission, type MediaPermission } from '@/src/lib/media';
 
 export default function AlbumsScreen() {
+  const styles = useStyles();
+  const theme = useTheme();
   const router = useRouter();
 
   const [perm, setPerm] = useState<MediaPermission | null>(null);
@@ -65,7 +67,7 @@ export default function AlbumsScreen() {
         </Pressable>
       </View>
     );
-  }, [load, perm]);
+  }, [load, perm, styles]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right', 'bottom']}>
@@ -143,10 +145,10 @@ export default function AlbumsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    backgroundColor: theme.colors.background,
   },
   scroll: {
     padding: theme.spacing.lg,
@@ -163,57 +165,33 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: theme.colors.text,
-    fontSize: 22,
-    fontWeight: '900',
+    ...theme.text.title,
   },
   subtitle: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   closePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...theme.components.button,
   },
   closePillText: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonText,
   },
   permissionCard: {
-    backgroundColor: theme.colors.card2,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    padding: theme.spacing.lg,
+    ...theme.components.card,
     gap: 10,
   },
   permissionTitle: {
-    color: theme.colors.text,
-    fontSize: 16,
-    fontWeight: '900',
+    ...theme.text.cardTitle,
   },
   permissionText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    lineHeight: 18,
+    ...theme.text.description,
   },
   primaryButton: {
+    ...theme.components.buttonPrimary,
     alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: theme.colors.text,
   },
   primaryButtonText: {
-    color: theme.colors.bg,
-    fontSize: 12,
-    fontWeight: '900',
+    ...theme.components.buttonPrimaryText,
   },
   loadingRow: {
     flexDirection: 'row',
@@ -221,19 +199,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   loadingText: {
-    color: theme.colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
+    ...theme.text.description,
   },
   list: {
     gap: 10,
   },
   row: {
     padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.base,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
-    backgroundColor: theme.colors.card2,
+    backgroundColor: theme.colors.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -244,24 +220,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   rowTitle: {
-    color: theme.colors.text,
-    fontSize: 14,
-    fontWeight: '900',
+    ...theme.text.bodyStrong,
   },
   rowMeta: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '700',
+    ...theme.text.label,
   },
   rowCta: {
-    color: theme.colors.text,
-    fontSize: 12,
-    fontWeight: '900',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...theme.components.chipText,
   },
-});
+}));
