@@ -12,17 +12,15 @@
 
 # Tidy Roll
 
-**A Tinder-swipe UI/UX for cleaning up your photos.**
-
-Tidy Roll deals your photos out one card at a time: swipe **right to keep**,
-**left to toss**, and watch the megabytes you'll reclaim tick up. When you're
-done you get a summary of everything you tossed — nothing is deleted until you
-confirm it.
+Tidy Roll shows your photos one at a time so you can clean up your camera roll:
+swipe **right to keep** or **left to toss**, with a running count of the
+megabytes you'll free. At the end you see everything you tossed, and nothing is
+deleted until you confirm it.
 
 🌐 **[Try the live demo →](https://tidyroll-legal.vercel.app)** — the real swipe
 deck runs right on the site, no install needed.
 
-Free, no ads, no accounts, no tracking. It runs everywhere your photos are:
+Free, no ads, no accounts, no tracking. It comes in three forms:
 
 | Where | What | Lives in |
 | --- | --- | --- |
@@ -32,10 +30,9 @@ Free, no ads, no accounts, no tracking. It runs everywhere your photos are:
 
 ## 📱 Android & iOS
 
-The main event. The native app brings the swipe flow to your real camera roll —
-month-by-month sessions, **On This Day**, albums, bookmarks, and staged deletes
-through the system photo library, so the space you free up is space you actually
-get back.
+The native app works on your camera roll, with month-by-month sessions,
+**On This Day**, albums, bookmarks, and staged deletes through the system photo
+library.
 
 ```bash
 cd mobile

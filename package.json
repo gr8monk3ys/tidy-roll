@@ -1,7 +1,7 @@
 {
   "name": "tidy-roll",
   "version": "1.2.0",
-  "description": "A Tinder-swipe UI/UX for cleaning up your photos, packaged as a Chrome extension.",
+  "description": "Swipe through your photos to keep or toss them, as a Chrome extension.",
   "private": true,
   "type": "module",
   "scripts": {
