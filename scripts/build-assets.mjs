@@ -146,6 +146,15 @@ async function main() {
   }));
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(ROOT, 'assets', 'promo', 'marquee-1400x560.png') });
+
+  // Google Play requires a 1024x500 feature graphic.
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.setContent(promoHTML({
+    width: 1024, height: 500, markSize: 158, titleSize: 70, taglineSize: 22, showCards: true,
+    logoSVG, photoSVG,
+  }));
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(ROOT, 'assets', 'promo', 'play-feature-1024x500.png') });
   console.log('promo tiles written');
   // (The site's social/OG card is generated in code by site/app/opengraph-image.tsx.)
 

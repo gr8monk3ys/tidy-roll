@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fromPartial } from '@total-typescript/shoehorn';
 import { useSessionStore, type SessionSummary } from './sessionStore';
 
 function makeSummary(sessionId: string, overrides: Partial<SessionSummary> = {}): SessionSummary {
@@ -12,6 +13,7 @@ function makeSummary(sessionId: string, overrides: Partial<SessionSummary> = {})
     bookmarked: 0,
     deletedAssets: [],
     commit: { type: 'deleteAssets' },
+    reviewedIds: [],
     ...overrides,
   };
 }
@@ -90,5 +92,23 @@ describe('clearSummary', () => {
     useSessionStore.getState().setSummary(makeSummary('s1'));
     useSessionStore.getState().clearSummary('does-not-exist');
     expect(Object.keys(useSessionStore.getState().summaries)).toEqual(['s1']);
+  });
+});
+
+describe('keepAsset', () => {
+  const staged = ['a', 'b'].map((id) => fromPartial<SessionSummary['deletedAssets'][number]>({ id }));
+
+  it('unstages the asset and counts it as kept', () => {
+    useSessionStore.getState().setSummary(makeSummary('s1', { deletedAssets: staged, deleted: 2 }));
+    useSessionStore.getState().keepAsset('s1', 'a');
+    expect(useSessionStore.getState().summaries.s1).toMatchObject({ kept: 7, deleted: 1, deletedAssets: [{ id: 'b' }] });
+  });
+
+  it('ignores an asset that is not staged, so a double tap counts once', () => {
+    useSessionStore.getState().setSummary(makeSummary('s1', { deletedAssets: staged, deleted: 2 }));
+    useSessionStore.getState().keepAsset('s1', 'a');
+    useSessionStore.getState().keepAsset('s1', 'a');
+    useSessionStore.getState().keepAsset('nope', 'a');
+    expect(useSessionStore.getState().summaries.s1).toMatchObject({ kept: 7, deleted: 1 });
   });
 });

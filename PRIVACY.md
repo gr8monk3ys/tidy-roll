@@ -1,6 +1,6 @@
 # Tidy Roll Privacy Policy
 
-_Last updated: 2026-07-27_
+_Last updated: 2026-12-26_
 
 Tidy Roll is built on a simple rule: **your photos are yours, and they never
 leave your device.**
@@ -35,8 +35,10 @@ summary screen.
 
 The mobile app in [`mobile/`](mobile/) follows the same rule. It requests
 the operating system's photo-library permission to show and (only when you
-confirm) delete photos, stores its settings and stats on your device, and
-sends nothing to any server.
+confirm) delete photos, reads a photo's own details (size, date, and its
+location if it has one) to show them to you, stores its settings and stats on your device, and
+sends nothing to any server. A photo leaves the app only when you share it
+yourself.
 
 ## Changes
 

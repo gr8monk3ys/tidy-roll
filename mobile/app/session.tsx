@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
   Linking,
   Platform,
   Pressable,
@@ -18,6 +19,7 @@ import { Image as ExpoImage } from 'expo-image';
 
 import { theme } from '@/src/theme';
 import { dayBounds, formatMonthLabel, formatShortDate, formatTime, monthBounds, type MonthKey } from '@/src/lib/dates';
+import { albumActions } from '@/src/lib/albums';
 import { fetchOldestAsset, getMediaPermission, type MediaPermission } from '@/src/lib/media';
 import { useAppStore, type BookmarkAsset, type SessionMode } from '@/src/store/appStore';
 import { SwipeCard } from '@/src/components/SwipeCard';
@@ -126,7 +128,7 @@ function parseMode(params: Record<string, string | string[] | undefined>): Mode 
       mode,
       albumId: String(params.albumId ?? ''),
       albumTitle: String(params.albumTitle ?? 'Album'),
-      albumAction: albumActionRaw === 'remove' ? 'remove' : 'delete',
+      albumAction: albumActionRaw === 'remove' && albumActions(Platform.OS).includes('remove') ? 'remove' : 'delete',
     };
   }
   if (mode === 'bookmarks') return { mode };
@@ -151,6 +153,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
 
   const settings = useAppStore((s) => s.settings);
   const addBookmark = useAppStore((s) => s.addBookmark);
+  const removeBookmark = useAppStore((s) => s.removeBookmark);
   const bumpStats = useAppStore((s) => s.bumpStats);
   const setScopeProgress = useAppStore((s) => s.setScopeProgress);
   const setLastSession = useAppStore((s) => s.setLastSession);
@@ -198,7 +201,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
 
   const [canUndo, setCanUndo] = useState(false);
   const historyRef = useRef<
-    { decision: 'keep' | 'bookmark' | 'delete'; asset: MediaLibrary.Asset; prevAfter?: string }[]
+    { decision: 'keep' | 'bookmark' | 'delete'; asset: MediaLibrary.Asset; prevAfter?: string; newBookmark: boolean }[]
   >([]);
   const afterRef = useRef<string | undefined>(baseAfter);
   // Asset whose decision is being recorded; a second tap/swipe on it is ignored.
@@ -339,7 +342,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
       }
 
       if (parsed.mode === 'day') {
-        const oldest = await fetchOldestAsset();
+        const oldest = await fetchOldestAsset(mediaTypes);
         const startYear = oldest ? new Date(oldest.creationTime).getFullYear() : new Date().getFullYear();
         const endYear = new Date().getFullYear();
 
@@ -434,9 +437,6 @@ function SessionBody({ parsed }: { parsed: Mode }) {
 
   const finishSession = useCallback((completed: boolean = true) => {
     const paged = parsed.mode === 'month' || parsed.mode === 'recents' || parsed.mode === 'album';
-    // Where to resume if the staged assets get deleted: the last reviewed
-    // asset that is staying, or wherever this session started.
-    const lastStaying = [...historyRef.current].reverse().find((h) => h.decision !== 'delete');
     const commit =
       parsed.mode === 'album' && albumAction === 'remove' && albumId && albumTitle
         ? { type: 'removeFromAlbum' as const, albumId, albumTitle }
@@ -452,7 +452,8 @@ function SessionBody({ parsed }: { parsed: Mode }) {
       deleted: deletedAssets.length,
       deletedAssets: deletedAssets.map(assetToSessionAsset),
       commit,
-      resumeAfter: paged ? (lastStaying ? lastStaying.asset.id : baseAfter) : undefined,
+      reviewedIds: paged ? historyRef.current.map((h) => h.asset.id) : [],
+      startAfter: paged ? baseAfter : undefined,
     };
     setSummary(summary);
     updateProgress(reviewedCount, paged ? afterRef.current : undefined, completed);
@@ -519,7 +520,9 @@ function SessionBody({ parsed }: { parsed: Mode }) {
       if (decidingIdRef.current === a.id) return;
       decidingIdRef.current = a.id;
 
-      historyRef.current.push({ decision, asset: a, prevAfter: afterRef.current });
+      const newBookmark =
+        decision === 'bookmark' && !useAppStore.getState().bookmarks.some((b) => b.id === a.id);
+      historyRef.current.push({ decision, asset: a, prevAfter: afterRef.current, newBookmark });
       setCanUndo(true);
 
       if (decision === 'keep') {
@@ -527,7 +530,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
         bumpStats({ reviewed: 1, kept: 1 });
         await triggerHaptics('success');
       } else if (decision === 'bookmark') {
-        if (parsed.mode !== 'bookmarks') addBookmark(assetToBookmarkAsset(a));
+        if (newBookmark) addBookmark(assetToBookmarkAsset(a));
         setBookmarkedCount((x) => x + 1);
         bumpStats({ reviewed: 1, bookmarked: 1 });
         await triggerHaptics('success');
@@ -573,6 +576,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
       setKept((x) => Math.max(0, x - 1));
       bumpStats({ reviewed: -1, kept: -1 });
     } else if (last.decision === 'bookmark') {
+      if (last.newBookmark) removeBookmark(last.asset.id);
       setBookmarkedCount((x) => Math.max(0, x - 1));
       bumpStats({ reviewed: -1, bookmarked: -1 });
     } else {
@@ -585,7 +589,7 @@ function SessionBody({ parsed }: { parsed: Mode }) {
       ? baseCursor + nextIndex
       : nextIndex;
     updateProgress(nextReviewed, last.prevAfter, false);
-  }, [baseCursor, bumpStats, index, parsed.mode, updateProgress]);
+  }, [baseCursor, bumpStats, index, parsed.mode, removeBookmark, updateProgress]);
 
   const openMetadata = useCallback(async () => {
     const a = currentAsset;
@@ -619,13 +623,27 @@ function SessionBody({ parsed }: { parsed: Mode }) {
     }
   }, [currentAsset]);
 
+  const hasStaged = deletedAssets.length > 0;
+  /** Leaving with staged deletes goes to the summary so they can be confirmed, not silently dropped. */
+  const leave = useCallback(() => {
+    if (hasStaged) finishSession(false);
+    else router.back();
+  }, [finishSession, hasStaged, router]);
+
+  // Android's back button follows the same rule as the on-screen one.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (metadataOpen) setMetadataOpen(false);
+      else leave();
+      return true;
+    });
+    return () => sub.remove();
+  }, [leave, metadataOpen]);
+
   const header = (
     <View style={styles.header}>
-      {/* Leaving with staged deletes goes to the summary so they can be confirmed, not silently dropped. */}
-      <Pressable
-        onPress={() => (deletedAssets.length > 0 ? finishSession(false) : router.back())}
-        style={styles.headerPill}>
-        <Text style={styles.headerPillText}>{deletedAssets.length > 0 ? 'Finish' : 'Back'}</Text>
+      <Pressable onPress={leave} style={styles.headerPill}>
+        <Text style={styles.headerPillText}>{hasStaged ? 'Finish' : 'Back'}</Text>
       </Pressable>
 
       <View style={styles.headerCenter}>

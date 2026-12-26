@@ -12,7 +12,7 @@ import { useAppStore } from '@/src/store/appStore';
 import { formatBytes, sumKnownSizes, type SizeTotal } from '@/src/lib/bytes';
 import { assetExists, getAssetFileSize } from '@/src/lib/media';
 import { confirmAndCommit } from '@/src/lib/deleteFlow';
-import { progressAfterRemoval } from '@/src/lib/progress';
+import { lastStaying, progressAfterRemoval } from '@/src/lib/progress';
 
 /** Resolves true only when the destructive button is pressed; Cancel or dismissing resolves false. */
 function confirmAsync(title: string, message: string, confirmLabel: string): Promise<boolean> {
@@ -36,6 +36,7 @@ export default function SummaryScreen() {
   const summary = useSessionStore((s) => (sessionId ? s.summaries[sessionId] : undefined));
   const clearSummary = useSessionStore((s) => s.clearSummary);
   const setSummary = useSessionStore((s) => s.setSummary);
+  const keepAsset = useSessionStore((s) => s.keepAsset);
 
   const bumpStats = useAppStore((s) => s.bumpStats);
   const removeBookmark = useAppStore((s) => s.removeBookmark);
@@ -90,7 +91,13 @@ export default function SummaryScreen() {
       if (!stored) return;
       setScopeProgress(
         summary.scopeKey,
-        progressAfterRemoval(stored, removedIds, summary.resumeAfter, Platform.OS, Date.now())
+        progressAfterRemoval(
+          stored,
+          removedIds,
+          lastStaying(summary.reviewedIds, removedIds, summary.startAfter),
+          Platform.OS,
+          Date.now()
+        )
       );
     },
     [summary]
@@ -166,7 +173,8 @@ export default function SummaryScreen() {
         // reflects reality instead of the original list.
         const remaining = new Set(result.remainingIds);
         const deletedAssets = summary.deletedAssets.filter((a) => remaining.has(a.id));
-        setSummary({ ...summary, deletedAssets, deleted: deletedAssets.length });
+        const reviewedIds = summary.reviewedIds.filter((id) => !result.deletedIds.includes(id));
+        setSummary({ ...summary, deletedAssets, deleted: deletedAssets.length, reviewedIds });
         Alert.alert(
           'Some items were not deleted',
           `Deleted ${result.deletedIds.length} of ${total} item(s). ${result.remainingIds.length} could not be deleted and are still in your library. They remain staged so you can try again.`
@@ -180,6 +188,15 @@ export default function SummaryScreen() {
       setDeleting(false);
     }
   }, [bumpStats, onDone, removeBookmark, setSummary, stagedIds, summary, syncProgress]);
+
+  const onPressKeep = useCallback(
+    (assetId: string) => {
+      if (!sessionId) return;
+      keepAsset(sessionId, assetId);
+      bumpStats({ kept: 1 });
+    },
+    [bumpStats, keepAsset, sessionId]
+  );
 
   const onPressCommit = useCallback(() => {
     if (!summary) return;
@@ -257,7 +274,7 @@ export default function SummaryScreen() {
       </View>
 
       {summary.deletedAssets.length ? (
-        <View style={styles.card}>
+        <View style={[styles.card, styles.stagedCard]}>
           <View style={styles.cardHeaderRow}>
             <Text style={styles.cardTitle}>{isRemoveFromAlbum ? 'Staged for removal' : 'Staged for deletion'}</Text>
             {deleting ? (
@@ -268,16 +285,24 @@ export default function SummaryScreen() {
             ) : null}
           </View>
 
+          <Text style={styles.textDim}>Tap a photo to keep it after all.</Text>
+
           <FlatList
-            data={summary.deletedAssets.slice(0, 24)}
+            style={styles.gridList}
+            data={summary.deletedAssets}
             keyExtractor={(i) => i.id}
             numColumns={4}
             contentContainerStyle={styles.grid}
             columnWrapperStyle={styles.gridRow}
             renderItem={({ item }) => (
-              <View style={styles.thumbWrap}>
+              <Pressable
+                style={styles.thumbWrap}
+                onPress={() => onPressKeep(item.id)}
+                disabled={deleting}
+                accessibilityRole="button"
+                accessibilityLabel={`Keep ${item.filename}`}>
                 <Image source={{ uri: item.uri }} style={styles.thumb} contentFit="cover" transition={120} />
-              </View>
+              </Pressable>
             )}
           />
 
@@ -359,6 +384,14 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     gap: 12,
   },
+  // Takes the space that is left, so a long list scrolls and the button stays on screen.
+  stagedCard: {
+    flexShrink: 1,
+  },
+  gridList: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -397,6 +430,7 @@ const styles = StyleSheet.create({
   },
   thumbWrap: {
     flex: 1,
+    maxWidth: '25%',
     aspectRatio: 1,
     borderRadius: 12,
     overflow: 'hidden',

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 
 import { theme } from '@/src/theme';
 import { useAppStore } from '@/src/store/appStore';
 import { formatBytes } from '@/src/lib/bytes';
+import { LINKS } from '@/src/lib/links';
 import { getMediaPermission, presentLimitedLibraryPickerIfAvailable, type MediaPermission } from '@/src/lib/media';
 
 function StatRow({ label, value }: { label: string; value: number | string }) {
@@ -51,82 +53,100 @@ export default function StatsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <Text style={styles.title}>Stats & Settings</Text>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.title}>Stats & Settings</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>All-time</Text>
-        <StatRow label="Reviewed" value={stats.reviewed} />
-        <StatRow label="Kept" value={stats.kept} />
-        <StatRow label="Bookmarked" value={stats.bookmarked} />
-        <StatRow label="Deleted" value={stats.deleted} />
-        <StatRow label="Removed from albums" value={stats.removedFromAlbums ?? 0} />
-        <StatRow label="Space reclaimed" value={formatBytes(stats.bytesReclaimed ?? 0)} />
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>All-time</Text>
+          <StatRow label="Reviewed" value={stats.reviewed} />
+          <StatRow label="Kept" value={stats.kept} />
+          <StatRow label="Bookmarked" value={stats.bookmarked} />
+          <StatRow label="Deleted" value={stats.deleted} />
+          <StatRow label="Removed from albums" value={stats.removedFromAlbums ?? 0} />
+          <StatRow label="Space reclaimed" value={formatBytes(stats.bytesReclaimed ?? 0)} />
 
-        <View style={styles.divider} />
+          <View style={styles.divider} />
 
-        <Pressable style={styles.dangerButton} onPress={onPressResetStats}>
-          <Text style={styles.dangerButtonText}>Reset stats</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Preferences</Text>
-
-        <View style={styles.toggleRow}>
-          <View style={styles.toggleLeft}>
-            <Text style={styles.toggleLabel}>Include videos</Text>
-            <Text style={styles.toggleHint}>Shows videos in sessions (can slow down swiping).</Text>
-          </View>
-          <Switch
-            value={settings.includeVideos}
-            onValueChange={(v) => setSettings({ includeVideos: v })}
-            trackColor={{ false: 'rgba(255,255,255,0.15)', true: 'rgba(55,214,122,0.6)' }}
-            thumbColor={theme.colors.text}
-          />
-        </View>
-
-        <View style={styles.toggleRow}>
-          <View style={styles.toggleLeft}>
-            <Text style={styles.toggleLabel}>Haptics</Text>
-            <Text style={styles.toggleHint}>Vibration feedback when you swipe.</Text>
-          </View>
-          <Switch
-            value={settings.hapticsEnabled}
-            onValueChange={(v) => setSettings({ hapticsEnabled: v })}
-            trackColor={{ false: 'rgba(255,255,255,0.15)', true: 'rgba(0,209,255,0.55)' }}
-            thumbColor={theme.colors.text}
-          />
-        </View>
-
-        <View style={styles.divider} />
-
-        <Pressable style={styles.dangerButton} onPress={onPressClearBookmarks}>
-          <Text style={styles.dangerButtonText}>Clear bookmarks</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Photos Permission</Text>
-        <Text style={styles.permissionText}>
-          {perm
-            ? perm.granted
-              ? perm.accessPrivileges === 'limited'
-                ? 'Access: limited'
-                : 'Access: granted'
-              : 'Access: not granted'
-            : 'Checking...'}
-        </Text>
-
-        {perm?.granted && perm.accessPrivileges === 'limited' ? (
-          <Pressable style={styles.primaryButton} onPress={presentLimitedLibraryPickerIfAvailable}>
-            <Text style={styles.primaryButtonText}>Select more photos</Text>
+          <Pressable style={styles.dangerButton} onPress={onPressResetStats}>
+            <Text style={styles.dangerButtonText}>Reset stats</Text>
           </Pressable>
-        ) : null}
+        </View>
 
-        <Pressable style={styles.secondaryButton} onPress={() => Linking.openSettings()}>
-          <Text style={styles.secondaryButtonText}>Open Settings</Text>
-        </Pressable>
-      </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Preferences</Text>
+
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleLeft}>
+              <Text style={styles.toggleLabel}>Include videos</Text>
+              <Text style={styles.toggleHint}>Shows videos in sessions (can slow down swiping).</Text>
+            </View>
+            <Switch
+              value={settings.includeVideos}
+              onValueChange={(v) => setSettings({ includeVideos: v })}
+              trackColor={{ false: 'rgba(255,255,255,0.15)', true: 'rgba(55,214,122,0.6)' }}
+              thumbColor={theme.colors.text}
+            />
+          </View>
+
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleLeft}>
+              <Text style={styles.toggleLabel}>Haptics</Text>
+              <Text style={styles.toggleHint}>Vibration feedback when you swipe.</Text>
+            </View>
+            <Switch
+              value={settings.hapticsEnabled}
+              onValueChange={(v) => setSettings({ hapticsEnabled: v })}
+              trackColor={{ false: 'rgba(255,255,255,0.15)', true: 'rgba(0,209,255,0.55)' }}
+              thumbColor={theme.colors.text}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <Pressable style={styles.dangerButton} onPress={onPressClearBookmarks}>
+            <Text style={styles.dangerButtonText}>Clear bookmarks</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Photos Permission</Text>
+          <Text style={styles.permissionText}>
+            {perm
+              ? perm.granted
+                ? perm.accessPrivileges === 'limited'
+                  ? 'Access: limited'
+                  : 'Access: granted'
+                : 'Access: not granted'
+              : 'Checking...'}
+          </Text>
+
+          {perm?.granted && perm.accessPrivileges === 'limited' ? (
+            <Pressable style={styles.primaryButton} onPress={presentLimitedLibraryPickerIfAvailable}>
+              <Text style={styles.primaryButtonText}>Select more photos</Text>
+            </Pressable>
+          ) : null}
+
+          <Pressable style={styles.secondaryButton} onPress={() => Linking.openSettings()}>
+            <Text style={styles.secondaryButtonText}>Open Settings</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>About</Text>
+          <Text style={styles.permissionText}>Tidy Roll {Constants.expoConfig?.version}. Your photos stay on this device.</Text>
+          <View style={styles.linkRow}>
+            <Pressable style={styles.secondaryButton} accessibilityRole="link" onPress={() => Linking.openURL(LINKS.privacy)}>
+              <Text style={styles.secondaryButtonText}>Privacy policy</Text>
+            </Pressable>
+            <Pressable style={styles.secondaryButton} accessibilityRole="link" onPress={() => Linking.openURL(LINKS.terms)}>
+              <Text style={styles.secondaryButtonText}>Terms</Text>
+            </Pressable>
+            <Pressable style={styles.secondaryButton} accessibilityRole="link" onPress={() => Linking.openURL(LINKS.support)}>
+              <Text style={styles.secondaryButtonText}>Support</Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -135,8 +155,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.bg,
+  },
+  scroll: {
     padding: theme.spacing.lg,
+    paddingBottom: 120,
     gap: theme.spacing.lg,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
   },
   title: {
     color: theme.colors.text,

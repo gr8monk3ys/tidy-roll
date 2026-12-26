@@ -53,7 +53,7 @@ screenshots, store zip, privacy policy, store listing copy.
 
 **Phase 1 — stores:** submit the extension to the Chrome Web Store
 (`docs/STORE_LISTING.md` has everything). Start EAS production builds and
-store submissions for mobile (`mobile/store/submission-checklist.md`).
+store submissions for mobile (`docs/RELEASE.md`).
 Store review lead time is the long pole — start it first.
 
 **Phase 2 — community launch (pick one week, in this order):**
@@ -156,7 +156,7 @@ is the chore, not the user. Privacy claims are always specific and provable
 | Logo (source of truth) | `assets/logo.svg` |
 | Icon set + 512 master | `extension/icons/`, `assets/icon-512.png` |
 | README banner | `assets/banner.png` |
-| Store promo tiles | `assets/promo/` |
+| Store promo tiles, Play feature graphic | `assets/promo/` |
 | Store screenshots (1280×800) | `assets/screenshots/` |
 | OG/social card | generated at `/opengraph-image` on the live site |
 | Store listing copy | `docs/STORE_LISTING.md` |

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Linking,
+  AppState,
   Platform,
   Pressable,
   ScrollView,
@@ -18,10 +18,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { theme } from '@/src/theme';
 import { formatMonthLabel, monthBounds, monthKeyFromDate, type MonthKey } from '@/src/lib/dates';
 import {
+  askForMediaPermission,
   fetchOldestAsset,
   getMediaPermission,
   presentLimitedLibraryPickerIfAvailable,
-  requestMediaPermission,
   type MediaPermission,
 } from '@/src/lib/media';
 import { useAppStore } from '@/src/store/appStore';
@@ -37,13 +37,18 @@ export default function HomeScreen() {
   const { settings, progressByScope, lastSession, onThisDay } = useAppStore();
 
   const [perm, setPerm] = useState<MediaPermission | null>(null);
-  const [oldestAssetDate, setOldestAssetDate] = useState<Date | null>(null);
+  // undefined while looking, null when the library is empty.
+  const [oldestAssetDate, setOldestAssetDate] = useState<Date | null | undefined>(undefined);
   const [visibleCount, setVisibleCount] = useState(MONTHS_PAGE);
   const [monthTotals, setMonthTotals] = useState<Record<string, number>>({});
-  const [loadingTotals, setLoadingTotals] = useState<Record<string, boolean>>({});
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [onThisDayDate, setOnThisDayDate] = useState(() => new Date());
+
+  const mediaTypes = useMemo(
+    () => (settings.includeVideos ? [MediaLibrary.MediaType.photo, MediaLibrary.MediaType.video] : [MediaLibrary.MediaType.photo]),
+    [settings.includeVideos]
+  );
 
   const refreshPerm = useCallback(async () => {
     setPerm(await getMediaPermission());
@@ -62,6 +67,11 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       refreshPerm();
+      // Access can change in system Settings while the app is in the background.
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refreshPerm();
+      });
+      return () => sub.remove();
     }, [refreshPerm])
   );
 
@@ -69,14 +79,14 @@ export default function HomeScreen() {
     if (!perm?.granted) return;
     let cancelled = false;
     (async () => {
-      const oldest = await fetchOldestAsset();
+      const oldest = await fetchOldestAsset(mediaTypes).catch(() => null);
       if (cancelled) return;
       setOldestAssetDate(oldest ? new Date(oldest.creationTime) : null);
     })();
     return () => {
       cancelled = true;
     };
-  }, [perm?.granted]);
+  }, [mediaTypes, perm?.granted]);
 
   const allMonths = useMemo(() => {
     if (!oldestAssetDate) return [];
@@ -96,40 +106,31 @@ export default function HomeScreen() {
   }, [oldestAssetDate]);
   const visibleMonths = useMemo(() => allMonths.slice(0, visibleCount), [allMonths, visibleCount]);
 
-  const mediaTypes = useMemo(
-    () => (settings.includeVideos ? [MediaLibrary.MediaType.photo, MediaLibrary.MediaType.video] : [MediaLibrary.MediaType.photo]),
-    [settings.includeVideos]
+  // Recounted on every visit: deletes, new photos and the videos setting all
+  // change a month's total, and a stale one leaves finished months at "90%".
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      visibleMonths.forEach(async (monthKey) => {
+        try {
+          const { start, end } = monthBounds(monthKey);
+          const page = await MediaLibrary.getAssetsAsync({
+            first: 1,
+            createdAfter: start,
+            createdBefore: end,
+            sortBy: [['creationTime', false]],
+            mediaType: mediaTypes,
+          });
+          if (!cancelled) setMonthTotals((prev) => ({ ...prev, [monthKey]: page.totalCount }));
+        } catch {
+          // The row keeps its last total, or "...".
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [mediaTypes, visibleMonths])
   );
-
-  const ensureMonthTotal = useCallback(
-    async (monthKey: MonthKey) => {
-      if (monthTotals[monthKey] != null || loadingTotals[monthKey]) return;
-      setLoadingTotals((prev) => ({ ...prev, [monthKey]: true }));
-      try {
-        const { start, end } = monthBounds(monthKey);
-        const page = await MediaLibrary.getAssetsAsync({
-          first: 1,
-          createdAfter: start,
-          createdBefore: end,
-          sortBy: [['creationTime', false]],
-          mediaType: mediaTypes,
-        });
-        setMonthTotals((prev) => ({ ...prev, [monthKey]: page.totalCount }));
-      } catch {
-        // ignore
-      } finally {
-        setLoadingTotals((prev) => ({ ...prev, [monthKey]: false }));
-      }
-    },
-    [loadingTotals, mediaTypes, monthTotals]
-  );
-
-  useEffect(() => {
-    if (!visibleMonths.length) return;
-    visibleMonths.slice(0, 10).forEach((m) => {
-      ensureMonthTotal(m);
-    });
-  }, [ensureMonthTotal, visibleMonths]);
 
   const onPressStartMonth = useCallback(
     (monthKey: MonthKey, restart: boolean) => {
@@ -183,7 +184,7 @@ export default function HomeScreen() {
           <View style={styles.permissionCard}>
             <Text style={styles.permissionTitle}>Limited access</Text>
             <Text style={styles.permissionText}>
-              TidyRoll can only see selected photos. You can expand access anytime.
+              Tidy Roll can only see selected photos. You can expand access anytime.
             </Text>
             <Pressable style={styles.permissionButton} onPress={presentLimitedLibraryPickerIfAvailable}>
               <Text style={styles.permissionButtonText}>Select more photos</Text>
@@ -203,15 +204,10 @@ export default function HomeScreen() {
         <Pressable
           style={styles.permissionButton}
           onPress={async () => {
-            if (!perm.canAskAgain) {
-              Linking.openSettings();
-              return;
-            }
-            const next = await requestMediaPermission();
-            setPerm(next);
+            setPerm(await askForMediaPermission(perm));
           }}>
           <Text style={styles.permissionButtonText}>
-            {perm.canAskAgain ? 'Allow Photos Access' : Platform.OS === 'ios' ? 'Enable in Settings' : 'Allow'}
+            {perm.canAskAgain ? 'Allow Photos Access' : 'Enable in Settings'}
           </Text>
         </Pressable>
       </View>
@@ -317,6 +313,8 @@ export default function HomeScreen() {
 
         {!perm?.granted ? (
           <Text style={styles.sectionHint}>Enable Photos access to view months.</Text>
+        ) : oldestAssetDate === null ? (
+          <Text style={styles.sectionHint}>No photos yet. Months show up here once you take some.</Text>
         ) : !allMonths.length ? (
           <View style={styles.monthLoading}>
             <ActivityIndicator color={theme.colors.textDim} />
@@ -335,7 +333,6 @@ export default function HomeScreen() {
                 <Pressable
                   key={m}
                   onPress={() => onPressStartMonth(m, completed)}
-                  onLayout={() => ensureMonthTotal(m)}
                   style={styles.monthRow}>
                   <View style={styles.monthRowLeft}>
                     <Text style={styles.monthLabel}>{formatMonthLabel(m)}</Text>
@@ -345,7 +342,6 @@ export default function HomeScreen() {
                   </View>
 
                   <View style={styles.monthRowRight}>
-                    {loadingTotals[m] ? <ActivityIndicator color={theme.colors.textDim} /> : null}
                     <View style={[styles.monthBadge, completed ? styles.monthBadgeDone : styles.monthBadgeGo]}>
                       <Text style={styles.monthBadgeText}>{completed ? 'Revisit' : reviewed > 0 ? 'Resume' : 'Start'}</Text>
                     </View>

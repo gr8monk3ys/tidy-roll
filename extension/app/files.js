@@ -43,7 +43,9 @@ export async function scanFolder(dirHandle, options = {}) {
       }
       const kind = mediaKind(entry.name, { includeVideos });
       if (!kind) continue;
-      const file = await entry.getFile();
+      // A file that vanished or is locked must not lose the rest of the folder.
+      const file = await entry.getFile().catch(() => null);
+      if (!file) continue;
       items.push({
         id: `${prefix}${entry.name}`,
         name: entry.name,
@@ -87,8 +89,11 @@ async function availableName(dir, name) {
   for (let n = 2; ; n++) {
     try {
       await dir.getFileHandle(candidate);
-    } catch {
-      return candidate; // not taken
+    } catch (error) {
+      if (error.name === 'NotFoundError') return candidate;
+      // A folder has that name: try the next one. Anything else is a real
+      // failure; guessing "free" here could write over an existing file.
+      if (error.name !== 'TypeMismatchError') throw error;
     }
     candidate = `${stem} (${n})${ext}`;
   }
@@ -119,8 +124,12 @@ export async function executeToss(rootHandle, tossedItems, mode, onProgress) {
         const file = await item.handle.getFile();
         const targetName = await availableName(trashDir, item.name);
         const target = await trashDir.getFileHandle(targetName, { create: true });
-        const writable = await target.createWritable();
-        await file.stream().pipeTo(writable);
+        try {
+          await file.stream().pipeTo(await target.createWritable());
+        } catch (error) {
+          await trashDir.removeEntry(targetName).catch(() => {}); // drop the partial copy
+          throw error;
+        }
       }
       await item.parent.removeEntry(item.name);
       moved++;

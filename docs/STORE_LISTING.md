@@ -73,11 +73,4 @@ lives at github.com/gr8monk3ys/tidy-roll.
   "does not collect or use data" disclosures accordingly.
 - **Privacy policy URL:** `https://github.com/gr8monk3ys/tidy-roll/blob/main/PRIVACY.md`
 
-## Publish steps
-
-1. `npm run package` → upload `dist/tidy-roll-v<version>.zip`.
-2. Fill the listing from this file; upload the four screenshots and both
-   promo tiles.
-3. Complete the privacy tab with the answers above.
-4. Submit for review. MV3, no host permissions, no remote code — reviews
-   are typically quick.
+Publish steps: [`RELEASE.md`](RELEASE.md).

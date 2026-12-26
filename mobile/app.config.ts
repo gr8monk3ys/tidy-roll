@@ -20,7 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...config,
     ...base.expo,
-    name: isDev ? 'TidyRoll (Dev)' : base.expo.name,
+    name: isDev ? 'Tidy Roll (Dev)' : base.expo.name,
     plugins,
     extra: {
       ...base.expo.extra,

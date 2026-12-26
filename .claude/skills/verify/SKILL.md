@@ -33,6 +33,6 @@ Expected: `<title>Tidy Roll — Swipe your camera roll clean</title>` and `200`.
 npm test
 ```
 
-Expected: `pass 29`, `fail 0` (the count grows with the suite; `fail` stays 0). To see the extension itself, load `extension/` unpacked at `chrome://extensions`.
+Expected: `pass 54`, `fail 0` (the count grows with the suite; `fail` stays 0). To see the extension itself, load `extension/` unpacked at `chrome://extensions`.
 
 The full gate before a PR is `npm run check` (see `CLAUDE.md`).

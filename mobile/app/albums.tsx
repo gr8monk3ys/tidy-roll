@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library/legacy';
 
 import { theme } from '@/src/theme';
-import { getMediaPermission, requestMediaPermission, type MediaPermission } from '@/src/lib/media';
+import { albumActions, type AlbumAction } from '@/src/lib/albums';
+import { askForMediaPermission, getMediaPermission, type MediaPermission } from '@/src/lib/media';
 
 export default function AlbumsScreen() {
   const router = useRouter();
@@ -34,6 +35,27 @@ export default function AlbumsScreen() {
     load();
   }, [load]);
 
+  const onPressAlbum = (album: MediaLibrary.Album) => {
+    const title = album.title || 'Album';
+    const start = (albumAction: AlbumAction) => {
+      router.back();
+      router.push({
+        pathname: '/session',
+        params: { mode: 'album', albumId: album.id, albumTitle: title, albumAction },
+      });
+    };
+    const actions = albumActions(Platform.OS, album.type);
+    if (!actions.includes('remove')) {
+      start('delete');
+      return;
+    }
+    Alert.alert(title, 'Choose what a left swipe means in this album.', [
+      { text: 'Remove from album', onPress: () => start('remove') },
+      { text: 'Delete from library', style: 'destructive', onPress: () => start('delete') },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
   const header = (
     <View style={styles.header}>
       <View style={styles.headerLeft}>
@@ -56,14 +78,16 @@ export default function AlbumsScreen() {
         <Pressable
           style={styles.primaryButton}
           onPress={async () => {
-            const next = await requestMediaPermission();
+            const next = await askForMediaPermission(perm);
             setPerm(next);
             if (next.granted) {
               setLoading(true);
               load();
             }
           }}>
-          <Text style={styles.primaryButtonText}>Allow Photos Access</Text>
+          <Text style={styles.primaryButtonText}>
+            {perm.canAskAgain ? 'Allow Photos Access' : 'Enable in Settings'}
+          </Text>
         </Pressable>
       </View>
     );
@@ -89,46 +113,7 @@ export default function AlbumsScreen() {
               <Pressable
                 key={a.id}
                 style={styles.row}
-                onPress={() => {
-                  Alert.alert(
-                    a.title || 'Album',
-                    'Choose what a left swipe means in this album.',
-                    [
-                      {
-                        text: 'Remove from album',
-                        onPress: () => {
-                          router.back();
-                          router.push({
-                            pathname: '/session',
-                            params: {
-                              mode: 'album',
-                              albumId: a.id,
-                              albumTitle: a.title || 'Album',
-                              albumAction: 'remove',
-                            },
-                          });
-                        },
-                      },
-                      {
-                        text: 'Delete from library',
-                        style: 'destructive',
-                        onPress: () => {
-                          router.back();
-                          router.push({
-                            pathname: '/session',
-                            params: {
-                              mode: 'album',
-                              albumId: a.id,
-                              albumTitle: a.title || 'Album',
-                              albumAction: 'delete',
-                            },
-                          });
-                        },
-                      },
-                      { text: 'Cancel', style: 'cancel' },
-                    ]
-                  );
-                }}>
+                onPress={() => onPressAlbum(a)}>
                 <View style={styles.rowLeft}>
                   <Text style={styles.rowTitle} numberOfLines={1}>
                     {a.title || 'Untitled'}

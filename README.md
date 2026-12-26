@@ -50,7 +50,7 @@ and [`mobile/store/`](mobile/store/).
 
 > **Not on the stores yet.** Everything needed to submit is prepared; what's
 > left is running the EAS builds against your own developer accounts. The
-> [submission checklist](mobile/store/submission-checklist.md) walks through it.
+> [release checklist](docs/RELEASE.md) walks through it.
 
 ### Features
 
@@ -58,14 +58,14 @@ and [`mobile/store/`](mobile/store/).
 - 🗓 **On This Day** — revisit memories from this date across the years, with a streak
 - 📆 **Month-by-month** — chronological cleanup with saved progress
 - 🔀 **Random** — shuffle a chunk of recents when you can't face the whole roll
-- 📚 **Albums** — swiping left removes from the album or deletes from the library, your choice
+- 📚 **Albums** — clean one album; on iPhone, swiping left can also just remove a photo from it
 - 🔖 **Bookmarks** — park the hard calls and come back to them
-- 🧾 **Staged deletes** — nothing leaves your library until you confirm
+- 🧾 **Staged deletes** — nothing leaves your library until you confirm, and a tap rescues a photo
 - 📊 **Stats** — what you've reviewed, tossed, and reclaimed
 
 ## 🌐 The site
 
-[tidyroll-legal.vercel.app](https://tidyroll-legal.vercel.app) — Next.js 15,
+[tidyroll-legal.vercel.app](https://tidyroll-legal.vercel.app) — Next.js 16,
 Tailwind 4 and Framer Motion, with a fully playable swipe deck in the hero. It
 also serves the [support](https://tidyroll-legal.vercel.app/support),
 [privacy](https://tidyroll-legal.vercel.app/privacy) and
@@ -138,8 +138,8 @@ The asset scripts need `playwright` resolvable (e.g. `npm i -g playwright`).
 ```text
 mobile/               Android/iOS app (Expo / React Native) — the main product
   src/theme.ts        design tokens; screens reference these, never raw hex
-  store/              Play + App Store metadata and submission checklist
-site/                 showcase site (Next.js 15 + Tailwind 4 + Framer Motion)
+  store/              Play + App Store metadata
+site/                 showcase site (Next.js 16 + Tailwind 4 + Framer Motion)
   app/                landing page, support, privacy, terms, generated OG image
 extension/            optional MV3 browser extension
   app/core.js         pure session state machine (unit tested)
@@ -147,7 +147,7 @@ extension/            optional MV3 browser extension
 assets/               brand source (logo.svg) + generated art
 scripts/              asset/screenshot/packaging tooling
 tests/                node:test suites
-docs/                 store listing kit + marketing playbook
+docs/                 release checklist, store listing kit, marketing playbook
 ```
 
 Design tokens: gradient `#FF7A59 → #FF3D81` on ink `#0F1220`, keep `#34D399`,

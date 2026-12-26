@@ -1,17 +1,17 @@
 # Google Play Metadata Draft (Android)
 
 ## App name
-TidyRoll
+Tidy Roll
 
 ## Short description (max 80 chars)
 Swipe to keep or delete photos. Fast camera roll cleanup.
 
 ## Full description
-TidyRoll makes cleaning up your camera roll fast and satisfying.
+Tidy Roll makes cleaning up your camera roll fast and satisfying.
 
 Swipe decisions:
 - Swipe right to Keep
-- Swipe left to Delete (staged until you confirm)
+- Swipe left to Delete (staged until you confirm, and a tap rescues any of them)
 - Bookmark photos to review later
 
 Modes:
@@ -19,7 +19,7 @@ Modes:
 - Recents: start from your newest photos
 - Random: shuffle a chunk of recents
 - Month-by-month: clean up chronologically with saved progress
-- Albums: choose whether swiping left means Delete from library or Remove from album
+- Albums: clean up one album at a time
 
 Privacy-first:
 - Photos stay on your device

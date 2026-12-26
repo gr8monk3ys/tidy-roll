@@ -26,7 +26,7 @@ const FEATURES = [
   { icon: '🔒', title: 'Radically private', body: 'No account, no server, no analytics, no ads, no network calls. Your photos are read by the app and nothing else.' },
   { icon: '🗓', title: 'On This Day', body: 'Revisit what you shot on this date in past years, build a streak, and clear out the near-duplicates you never picked between.' },
   { icon: '📊', title: 'Space you can see', body: 'A live “to toss” counter during the session, plus lifetime stats — photos reviewed, tossed, megabytes reclaimed.' },
-  { icon: '📚', title: 'Albums and bookmarks', body: 'Clean a single album, choosing whether left means remove-from-album or delete. Bookmark the hard calls for later.' },
+  { icon: '📚', title: 'Albums and bookmarks', body: 'Clean a single album; on iPhone, left can also mean just remove it from the album. Bookmark the hard calls for later.' },
   { icon: '🌐', title: 'Free and open source', body: 'No ads, no subscription, no paywall. GPL-3.0, so you can audit the exact code that touches your photos.' },
 ];
 

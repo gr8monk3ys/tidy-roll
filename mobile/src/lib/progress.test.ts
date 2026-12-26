@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pagingCursor, progressAfterRemoval, startingProgress, type StoredProgress } from './progress';
+import { lastStaying, pagingCursor, progressAfterRemoval, startingProgress, type StoredProgress } from './progress';
 
 const stored = (over: Partial<StoredProgress> = {}): StoredProgress => ({ cursor: 50, after: 'a50', updatedAt: 1, ...over });
 
@@ -25,6 +25,21 @@ describe('pagingCursor', () => {
   it('is the last asset id on iOS and the offset on Android', () => {
     expect(pagingCursor('ios', 12, 'asset-12')).toBe('asset-12');
     expect(pagingCursor('android', 12, '99812')).toBe('12');
+  });
+});
+
+describe('lastStaying', () => {
+  it('is the last reviewed asset that was not removed', () => {
+    expect(lastStaying(['a', 'b', 'c', 'd'], ['b', 'd'], 'start')).toBe('c');
+  });
+
+  it('counts a rescued asset as staying, so it is not dealt again', () => {
+    expect(lastStaying(['a', 'rescued', 'gone'], ['gone'], undefined)).toBe('rescued');
+  });
+
+  it('falls back to where the session started when everything went', () => {
+    expect(lastStaying(['a'], ['a'], 'start')).toBe('start');
+    expect(lastStaying([], [], undefined)).toBeUndefined();
   });
 });
 

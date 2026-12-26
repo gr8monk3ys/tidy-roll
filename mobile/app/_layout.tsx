@@ -48,7 +48,8 @@ function RootLayoutNav() {
       <StatusBar style="light" />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="session" options={{ headerShown: false }} />
+        {/* No swipe-back: it starts like a KEEP swipe and would drop the staged deletes. */}
+        <Stack.Screen name="session" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="summary" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="albums" options={{ headerShown: false, presentation: 'modal' }} />
       </Stack>

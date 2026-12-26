@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { unstageAsset } from '@/src/lib/deleteFlow';
+
 export type Decision = 'keep' | 'delete' | 'bookmark';
 
 export type SessionAsset = {
@@ -28,13 +30,17 @@ export type SessionSummary = {
   bookmarked: number;
   deletedAssets: SessionAsset[];
   commit: CommitAction;
-  /** Paging cursor to fall back to if the saved one points at an asset this session removes. */
-  resumeAfter?: string;
+  /** Reviewed asset ids in order, for paged scopes (see `lastStaying`). */
+  reviewedIds: string[];
+  /** The paging cursor this session started from. */
+  startAfter?: string;
 };
 
 type SessionStore = {
   summaries: Record<string, SessionSummary>;
   setSummary: (summary: SessionSummary) => void;
+  /** Rescues a staged asset: it stays in the library and counts as kept. */
+  keepAsset: (sessionId: string, assetId: string) => void;
   clearSummary: (sessionId: string) => void;
 };
 
@@ -42,6 +48,14 @@ export const useSessionStore = create<SessionStore>((set) => ({
   summaries: {},
   setSummary: (summary) =>
     set((state) => ({ summaries: { ...state.summaries, [summary.sessionId]: summary } })),
+  keepAsset: (sessionId, assetId) =>
+    set((state) => {
+      const summary = state.summaries[sessionId];
+      if (!summary?.deletedAssets.some((a) => a.id === assetId)) return state;
+      const deletedAssets = unstageAsset(summary.deletedAssets, assetId);
+      const next = { ...summary, deletedAssets, deleted: deletedAssets.length, kept: summary.kept + 1 };
+      return { summaries: { ...state.summaries, [sessionId]: next } };
+    }),
   clearSummary: (sessionId) =>
     set((state) => {
       const next = { ...state.summaries };

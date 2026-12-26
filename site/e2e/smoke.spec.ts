@@ -18,3 +18,33 @@ test('home page shows the demo video right under the hero', async ({ page, reque
   expect(mp4.status()).toBe(200);
   expect(mp4.headers()['content-type']).toContain('video/mp4');
 });
+
+test('the demo deck can be dragged, undone and finished', async ({ page }) => {
+  await page.goto('/');
+  const deck = page.getByLabel('Interactive demo — drag the card left or right');
+  await deck.scrollIntoViewIfNeeded();
+  const box = await deck.boundingBox();
+  if (!box) throw new Error('the demo deck has no box');
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+
+  // The drag features load after first paint, so retry until a drag lands.
+  await expect(async () => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 200, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.getByText('3.3 MB to toss')).toBeVisible({ timeout: 1500 });
+  }).toPass();
+
+  for (let card = 2; card <= 7; card++) {
+    await expect(page.getByText(`${card} of 7`)).toBeVisible();
+    await page.getByRole('button', { name: 'Keep', exact: true }).click();
+  }
+  await expect(page.getByText('3.3 MB reclaimed')).toBeVisible();
+
+  // A stray press after the last card must not decide the one that undo brings back.
+  await page.getByRole('button', { name: 'Toss', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.waitForTimeout(800);
+  await expect(page.getByText('IMG_2307.jpg')).toBeVisible();
+});

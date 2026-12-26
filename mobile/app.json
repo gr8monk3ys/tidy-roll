@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TidyRoll",
+    "name": "Tidy Roll",
     "slug": "tidy-roll",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -44,6 +44,9 @@
             ]
           }
         ]
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -54,7 +57,10 @@
         "backgroundImage": "./assets/images/adaptive-icon-bg.png",
         "backgroundColor": "#FF5A6E"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -76,8 +82,13 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow TidyRoll to access your photos so you can swipe to keep, delete, or bookmark them.",
-          "savePhotosPermission": "Allow TidyRoll to save photos to your library."
+          "photosPermission": "Tidy Roll shows your photos so you can swipe to keep, delete or bookmark them. Nothing is uploaded.",
+          "savePhotosPermission": false,
+          "granularPermissions": [
+            "photo",
+            "video"
+          ],
+          "isAccessMediaLocationEnabled": true
         }
       ]
     ],
