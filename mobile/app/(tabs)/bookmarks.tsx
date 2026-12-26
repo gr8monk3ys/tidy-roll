@@ -21,7 +21,7 @@ export default function BookmarksScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.title}>Bookmarks</Text>
-          <Text style={styles.subtitle}>{bookmarks.length} saved</Text>
+          <Text style={styles.subtitle}>{bookmarks.length} saved{bookmarks.length > 0 ? ' · long press to remove' : ''}</Text>
         </View>
 
         <Pressable style={styles.reviewButton} onPress={onPressReview} disabled={bookmarks.length === 0}>
@@ -53,7 +53,7 @@ export default function BookmarksScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>No bookmarks yet</Text>
-            <Text style={styles.emptyText}>Swipe up some memories and tap Bookmark to save them for later.</Text>
+            <Text style={styles.emptyText}>Tap Bookmark while you swipe to save a photo for later.</Text>
           </View>
         }
       />

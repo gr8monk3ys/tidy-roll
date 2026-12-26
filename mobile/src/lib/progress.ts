@@ -31,6 +31,18 @@ export function pagingCursor(os: string, reviewedCount: number, lastAssetId: str
 }
 
 /**
+ * The asset to resume after once `removedIds` are gone: the last reviewed one
+ * that is still there, or wherever the session started.
+ */
+export function lastStaying(
+  reviewedIds: readonly string[],
+  removedIds: readonly string[],
+  startAfter: string | undefined
+): string | undefined {
+  return reviewedIds.filter((id) => !removedIds.includes(id)).at(-1) ?? startAfter;
+}
+
+/**
  * Progress for a scope once `removedIds` have left it (deleted, or removed
  * from the album). The reviewed count drops by the number removed so the
  * remaining items are not skipped, and a cursor pointing at a removed asset
