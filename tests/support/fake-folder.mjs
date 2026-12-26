@@ -37,7 +37,7 @@ export class FakeFolder {
   names() { return [...this.entries.keys()]; }
   async *values() { yield* this.entries.values(); }
   async getFileHandle(name, { create = false } = {}) {
-    if (this.fail.getFileHandle) throw domError(this.fail.getFileHandle);
+    if (this.fail.lookup && !create) throw domError(this.fail.lookup);
     const found = this.entries.get(name);
     if (found?.kind === 'directory') throw domError('TypeMismatchError');
     if (found) return found;

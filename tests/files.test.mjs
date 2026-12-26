@@ -50,10 +50,11 @@ describe('executeToss', () => {
   });
 
   test('an unexpected lookup error is a failure, never a free name to write over', async () => {
-    const trash = new FakeFolder(TRASH_FOLDER, [], { fail: { getFileHandle: 'NotAllowedError' } });
-    const root = new FakeFolder('Pics', [new FakeFile('a.jpg'), trash]);
+    const trash = new FakeFolder(TRASH_FOLDER, [new FakeFile('a.jpg', 'older')], { fail: { lookup: 'NotAllowedError' } });
+    const root = new FakeFolder('Pics', [new FakeFile('a.jpg', 'newer'), trash]);
     const result = await executeToss(root, await scanFolder(root), 'trash');
-    assert.equal(result.failed[0].error.name, 'NotAllowedError');
+    assert.equal(result.failed[0]?.error.name, 'NotAllowedError');
+    assert.equal(trash.entries.get('a.jpg').text, 'older');
     assert.deepEqual(root.names(), ['a.jpg', TRASH_FOLDER]);
   });
 
