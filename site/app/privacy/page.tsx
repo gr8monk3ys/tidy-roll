@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="July 27, 2026">
+    <LegalPage title="Privacy Policy" updated="December 26, 2026">
       <P>
         Tidy Roll is a photo triage app that helps you review your camera roll. We built it to be
         privacy-first and on-device by default.
@@ -38,6 +38,10 @@ export default function Privacy() {
         <li>
           Deleting photos is performed using the operating system photo APIs and may require
           additional confirmation on iOS.
+        </li>
+        <li>
+          The Info sheet shows a photo&apos;s own details, such as its date and, if the photo has one,
+          its location. They are read on your device and never sent anywhere.
         </li>
         <li>If you grant limited access, the app can only see the photos you selected.</li>
       </UL>

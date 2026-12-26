@@ -7,7 +7,7 @@ You will need real screenshots for submission.
 - Home: modes + month-by-month progress
 - Session: swipe overlays (KEEP / DELETE)
 - Summary: staged deletes + confirm button
-- Albums: choose Remove vs Delete
+- Albums: the list (on iPhone, the Remove / Delete choice)
 - Bookmarks: grid + review
 - Stats: settings + permission status
 

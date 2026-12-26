@@ -38,7 +38,7 @@ Deferring the current item to the back of the queue without a decision.
 Reverting the most recent decision or skip.
 
 **Restore**:
-Rescuing a tossed item from the summary screen; it counts as kept.
+Rescuing a tossed or staged item from the summary screen; it counts as kept.
 
 **Summary**:
 The screen at the end of a session that lists what was tossed or deleted and asks for confirmation. Mobile stores it as a `SessionSummary`.
@@ -51,7 +51,7 @@ An asset marked for deletion during a session but not yet touched in the library
 _Avoid_: Pending delete
 
 **Commit**:
-Carrying out the staged removals once confirmed. On mobile a `CommitAction` is either `deleteAssets` or `removeFromAlbum`.
+Carrying out the staged removals once confirmed. On mobile a `CommitAction` is either `deleteAssets` or `removeFromAlbum` (iOS only: on Android the system call for it deletes the file).
 
 **Trash mode**:
 The extension's default toss mode: tossed files are moved into the `Tidy Roll - Tossed` folder inside the tidied folder instead of being deleted.

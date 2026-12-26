@@ -26,4 +26,15 @@ If Apple requires you to list “Data Not Collected”, select that.
 ## Permissions (informational)
 
 - Photos/Media library: used to display and manage items on-device.
+- Android media location (`ACCESS_MEDIA_LOCATION`): lets the app read a photo's own file details (size, and
+  the place shown under Info). Read on the device, never sent.
+- Not requested: audio, camera, microphone, contacts, device location, drawing over other apps.
+
+## Google Play: photo and video permissions declaration
+
+Play asks why the app needs `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` instead of the system photo picker:
+
+> Tidy Roll is a photo library cleaner. Its core feature is going through the whole library, by month, album or
+> date, and deleting the items the user picks after they confirm. The system photo picker only returns items the
+> user already selected one by one, so it can't list the library, count a month or delete anything.
 

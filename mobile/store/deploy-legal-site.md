@@ -26,6 +26,7 @@ npx vercel deploy --prod        # or push to main if the repo is Vercel-linked
 ## If you move to a custom domain
 
 1. Add the domain in the Vercel project.
-2. Update `SITE_URL` in `site/app/layout.tsx` (drives canonical + OpenGraph URLs).
+2. Update `SITE_URL` in `site/app/seo.ts` (canonical, OpenGraph and sitemap URLs) and `SITE` in
+   `mobile/src/lib/links.ts` (the links inside the app).
 3. Update the URLs in this file, `app-store-metadata.md`,
-   `google-play-metadata.md`, and `submission-checklist.md`.
+   `google-play-metadata.md`, and `docs/RELEASE.md`.
