@@ -7,7 +7,7 @@
 import { TidySession, SORTS, formatBytes, KEEP, TOSS } from './core.js';
 import {
   supportsFileSystemAccess, pickFolder, scanFolder, executeToss,
-  itemURL, rememberFolder, recentFolders, ensurePermission, TRASH_FOLDER,
+  itemURL, releaseItemURL, rememberFolder, recentFolders, ensurePermission, TRASH_FOLDER,
 } from './files.js';
 import { demoItems } from './demo.js';
 
@@ -49,7 +49,6 @@ const state = {
   root: null,       // FileSystemDirectoryHandle for the folder being tidied
   folderName: '',
   demo: false,
-  executed: false,
 };
 
 /* ---------- tiny DOM helpers ---------- */
@@ -115,7 +114,6 @@ async function startFolderSession(handle) {
   state.root = handle;
   state.folderName = handle.name;
   state.demo = false;
-  state.executed = false;
   show('#screen-scanning');
   $('#scan-count').textContent = '0';
   let items;
@@ -142,7 +140,6 @@ function startDemoSession() {
   state.root = null;
   state.folderName = 'Demo roll';
   state.demo = true;
-  state.executed = false;
   beginSession(demoItems());
 }
 
@@ -333,7 +330,8 @@ function commit(decision) {
 
   updateHud();
   if (session.done) {
-    setTimeout(() => finishReview(), 380);
+    // An undo during the fly-off puts a card back; stay on the deck then.
+    setTimeout(() => { if (state.session === session && session.done) finishReview(); }, 380);
   }
 }
 
@@ -438,6 +436,12 @@ function renderSummary() {
   $('#exec').classList.add('hidden');
 }
 
+/** While files are being moved, nothing may change the list or the mode. */
+function lockSummary(locked) {
+  const buttons = [$('#btn-confirm'), $('#btn-cancel'), $('#btn-settings'), ...$('#summary-grid').querySelectorAll('.restore')];
+  for (const button of buttons) button.disabled = locked;
+}
+
 async function handleConfirm() {
   const { session } = state;
   if (state.demo) {
@@ -448,8 +452,7 @@ async function handleConfirm() {
     const sure = window.confirm(`Delete ${session.tossed.length} file(s) permanently? This cannot be undone.`);
     if (!sure) return;
   }
-  $('#btn-confirm').disabled = true;
-  $('#btn-cancel').disabled = true;
+  lockSummary(true);
   const exec = $('#exec');
   exec.classList.remove('hidden');
   const fill = $('#exec-fill');
@@ -463,11 +466,10 @@ async function handleConfirm() {
     });
   } catch (error) {
     text.textContent = `Something went wrong (${error.name}). No further files were touched.`;
-    $('#btn-confirm').disabled = false;
-    $('#btn-cancel').disabled = false;
     return;
+  } finally {
+    lockSummary(false);
   }
-  state.executed = true;
   completeSession(result);
 }
 
@@ -475,6 +477,8 @@ async function handleConfirm() {
 
 async function completeSession(result) {
   const { session } = state;
+  state.session = null;
+  for (const item of [...session.kept, ...session.tossed, ...session.queue]) releaseItemURL(item);
   const stats = session.stats();
   const failedCount = result.failed.length;
   const tossedOk = result.moved;
@@ -516,7 +520,6 @@ async function completeSession(result) {
     lifetime.bytes += bytesOk;
     await storage.set('lifetime', lifetime);
   }
-  state.session = null;
 }
 
 /* ---------- settings ---------- */
@@ -565,7 +568,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('beforeunload', (event) => {
-  if (state.session && !state.demo && state.session.reviewed > 0 && !state.executed) {
+  if (state.session && !state.demo && state.session.reviewed > 0) {
     event.preventDefault();
   }
 });
@@ -579,8 +582,7 @@ $('#btn-undo').addEventListener('click', handleUndo);
 $('#btn-finish').addEventListener('click', finishReview);
 $('#btn-confirm').addEventListener('click', handleConfirm);
 $('#btn-cancel').addEventListener('click', () => {
-  $('#btn-confirm').disabled = false;
-  $('#btn-cancel').disabled = false;
+  for (const item of state.session.tossed.slice()) state.session.restore(item.id);
   completeSession({ moved: 0, failed: [] });
 });
 $('#btn-again').addEventListener('click', () => {
