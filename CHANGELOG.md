@@ -4,6 +4,14 @@ All notable changes to Tidy Roll are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1](https://github.com/gr8monk3ys/tidy-roll/compare/v1.2.0...v1.2.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* make the extension, app and site ready for the stores ([#94](https://github.com/gr8monk3ys/tidy-roll/issues/94)) ([9cbdb6b](https://github.com/gr8monk3ys/tidy-roll/commit/9cbdb6b6f7c9d86a6875583a39ed4c1b7ddaa1cd))
+* **mobile:** align packages with the versions Expo SDK 58 expects ([#98](https://github.com/gr8monk3ys/tidy-roll/issues/98)) ([1ca850f](https://github.com/gr8monk3ys/tidy-roll/commit/1ca850fdd0c53f6f61889ecb63f8198fad8dfe5e))
+
 ## [1.2.0](https://github.com/gr8monk3ys/tidy-roll/compare/v1.1.1...v1.2.0) (2026-12-12)
 
 
